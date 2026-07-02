@@ -80,6 +80,8 @@ jobs:
             console.log(`Sanitized username length: ${username.length}`);
             
             core.setOutput('server', server);
+            core.setOutput('username', username);
+            core.setOutput('password', password);
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -89,12 +91,13 @@ jobs:
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ steps.prep.outputs.server }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          username: ${{ steps.prep.outputs.username }}
+          password: ${{ steps.prep.outputs.password }}
           port: ${{ secrets.FTP_PORT || 21 }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
           local-dir: ./dist/
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './public_html/' }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
+          dangerously-allow-unauthorized: ${{ secrets.FTP_DANGEROUSLY_ALLOW_UNAUTHORIZED || true }}
           state-name: .ftp-deploy-sync-state-v4.json
           exclude: |
             **/*.map
